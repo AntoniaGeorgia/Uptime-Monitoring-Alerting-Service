@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PingWatch</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="header">
+    <a th:href="@{/}" class="brand">PingWatch</a>
+    <span class="muted">Uptime monitoring</span>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2>Monitors</h2>
+        <p th:if="${#lists.isEmpty(monitors)}" class="muted">No monitors yet. Add one below.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(monitors)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Name</th>
+                    <th>URL</th>
+                    <th>Uptime 24h</th>
+                    <th>Avg response</th>
+                    <th>Last check</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${monitors}">
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(m.status())}"
+                              th:text="${m.status()}">UP</span></td>
+                    <td><a th:href="@{/monitors/{id}(id=${m.id()})}" th:text="${m.name()}">Name</a></td>
+                    <td class="url" th:text="${m.url()}">https://example.com</td>
+                    <td th:text="${m.uptime()}">-</td>
+                    <td th:text="${m.averageResponse()}">-</td>
+                    <td th:text="${m.lastChecked()}">-</td>
+                    <td>
+                        <form th:action="@{/monitors/{id}/delete(id=${m.id()})}" method="post"
+                              onsubmit="return confirm('Delete this monitor?');">
+                            <button type="submit" class="button button-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Add a monitor</h2>
+        <form th:action="@{/monitors}" method="post" class="form">
+            <label>Name
+                <input type="text" name="name" th:value="${form?.name()}" maxlength="100" required>
+            </label>
+            <label>URL
+                <input type="url" name="url" th:value="${form?.url()}" placeholder="https://example.com" required>
+            </label>
+            <label>Interval (seconds)
+                <input type="number" name="intervalSeconds" th:value="${form?.intervalSeconds()}" min="30" max="3600">
+            </label>
+            <button type="submit" class="button">Add monitor</button>
+        </form>
+        <ul class="errors" th:if="${errors != null}">
+            <li th:each="error : ${errors}" th:text="${error.key + ': ' + error.value}">error</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

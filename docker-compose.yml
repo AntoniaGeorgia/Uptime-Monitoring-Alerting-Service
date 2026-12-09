@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: pingwatch
+      POSTGRES_USER: pingwatch
+      POSTGRES_PASSWORD: pingwatch
+    ports:
+      - "5440:5432"
+    volumes:
+      - pingwatch-data:/var/lib/postgresql/data
+
+volumes:
+  pingwatch-data:

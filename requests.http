@@ -1,0 +1,38 @@
+### Create a monitor
+POST http://localhost:8090/api/monitors
+Content-Type: application/json
+
+{
+  "name": "Google",
+  "url": "https://www.google.com",
+  "intervalSeconds": 60
+}
+
+> {% client.global.set("monitorId", response.body.id); %}
+
+### List monitors
+GET http://localhost:8090/api/monitors
+
+### Get one monitor
+GET http://localhost:8090/api/monitors/{{monitorId}}
+
+### Invalid request (expect 400)
+POST http://localhost:8090/api/monitors
+Content-Type: application/json
+
+{
+  "name": "",
+  "url": "not-a-url"
+}
+
+### Health check
+GET http://localhost:8090/actuator/health
+
+### Check history (latest 20)
+GET http://localhost:8090/api/monitors/{{monitorId}}/checks?limit=20
+
+### Stats for the last 24 hours
+GET http://localhost:8090/api/monitors/{{monitorId}}/stats?hours=24
+
+### Delete a monitor
+DELETE http://localhost:8090/api/monitors/{{monitorId}}

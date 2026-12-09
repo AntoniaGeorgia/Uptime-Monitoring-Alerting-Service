@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="30">
+    <title th:text="${monitor.name() + ' - PingWatch'}">PingWatch</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="header">
+    <a th:href="@{/}" class="brand">PingWatch</a>
+    <span class="muted">Uptime monitoring</span>
+</header>
+
+<main class="container">
+    <p><a th:href="@{/}">&larr; All monitors</a></p>
+
+    <section class="card">
+        <h1>
+            <span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(monitor.status())}"
+                  th:text="${monitor.status()}">UP</span>
+            <span th:text="${monitor.name()}">Name</span>
+        </h1>
+        <p class="url" th:text="${monitor.url()}">https://example.com</p>
+        <div class="stats">
+            <div class="stat">
+                <span class="muted">Uptime 24h</span>
+                <strong th:text="${monitor.uptime()}">-</strong>
+            </div>
+            <div class="stat">
+                <span class="muted">Avg response</span>
+                <strong th:text="${monitor.averageResponse()}">-</strong>
+            </div>
+            <div class="stat">
+                <span class="muted">Last check</span>
+                <strong th:text="${monitor.lastChecked()}">-</strong>
+            </div>
+            <div class="stat">
+                <span class="muted">Interval</span>
+                <strong th:text="${monitor.intervalSeconds() + ' s'}">60 s</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Response time</h2>
+        <p th:if="${#lists.isEmpty(chartValues)}" class="muted">No checks yet. The first check runs within a minute.</p>
+        <canvas id="responseChart" height="110" th:unless="${#lists.isEmpty(chartValues)}"></canvas>
+    </section>
+
+    <section class="card">
+        <h2>Recent checks</h2>
+        <p th:if="${#lists.isEmpty(checks)}" class="muted">No checks yet.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(checks)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Result</th>
+                    <th>Status code</th>
+                    <th>Response time</th>
+                    <th>Error</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${checks}">
+                    <td th:text="${c.checkedAt()}">-</td>
+                    <td><span class="badge" th:classappend="${c.up()} ? 'badge-up' : 'badge-down'"
+                              th:text="${c.up()} ? 'UP' : 'DOWN'">UP</span></td>
+                    <td th:text="${c.statusCode()}">200</td>
+                    <td th:text="${c.responseTimeMs() + ' ms'}">100 ms</td>
+                    <td class="error" th:text="${c.error()}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const labels = /*[[${chartLabels}]]*/ [];
+    const values = /*[[${chartValues}]]*/ [];
+    const canvas = document.getElementById('responseChart');
+    if (canvas && window.Chart) {
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Response time (ms)',
+                    data: values,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.25,
+                    pointRadius: 2,
+                    spanGaps: false
+                }]
+            },
+            options: {
+                animation: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, title: { display: true, text: 'ms' } } }
+            }
+        });
+    }
+</script>
+</body>
+</html>

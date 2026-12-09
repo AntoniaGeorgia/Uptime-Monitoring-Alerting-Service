@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: pingwatch
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5440/pingwatch}
+    username: ${DB_USER:pingwatch}
+    password: ${DB_PASSWORD:pingwatch}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mail:
+    properties:
+      "[mail.smtp.auth]": true
+      "[mail.smtp.starttls.enable]": true
+
+server:
+  port: ${PORT:8090}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+pingwatch:
+  timezone: ${PINGWATCH_TIMEZONE:Europe/Bucharest}
+  checks:
+    enabled: true
+    timeout-seconds: 10
+    failure-threshold: 3
+    poll-interval-ms: 10000
+  alerts:
+    email-to: ${ALERT_EMAIL_TO:}
+    email-from: ${ALERT_EMAIL_FROM:pingwatch@localhost}
